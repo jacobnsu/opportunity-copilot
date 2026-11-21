@@ -1,0 +1,20 @@
+# Optional. The live, hourly-updated site is on GitHub Pages (free, unlimited deploys for public repos).
+# Netlify's free plan charges credits for every production deploy, so it cannot republish hourly.
+# To keep a Netlify address anyway: deploy this folder to Netlify once, after replacing PAGES_URL below with the
+# GitHub Pages address. Netlify then serves the latest Pages copy without ever deploying again.
+[build]
+  publish = "site"
+
+[[redirects]]
+  from = "/*"
+  to = "PAGES_URL/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

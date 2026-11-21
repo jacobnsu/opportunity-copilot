@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opportunity Copilot · Internships you can actually apply to</title>
+<meta name="description" content="Every internship we can find, checked against each employer's own words about who can apply. Pick your class year and see what is open to you.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Internships you can actually apply to">
+<meta property="og:description" content="Thousands of internships, each checked for who can apply, in the employer's own words. Updated every hour.">
+<meta name="twitter:card" content="summary">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#results">Skip to the internships</a>
+
+<header class="hero" id="top">
+  <h1 class="hero-title" aria-live="polite">
+    <span class="count" id="count" aria-hidden="true"><span class="count-digits" id="count-digits">0</span></span><span class="sr" id="count-sr"></span>
+    <span class="hero-line" id="hero-line">internships open to you</span>
+  </h1>
+
+  <form class="sentence" id="profile" aria-label="Your profile" autocomplete="off">
+    <p>
+      <span class="clause">I graduate in
+        <label class="slot"><span class="sr">Graduation year</span>
+          <select id="grad" name="grad">
+            <option value="2026">2026</option><option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option>
+            <option value="2030" selected>2030</option><option value="2031">2031</option><option value="2032">2032</option>
+          </select></label>,</span>
+      <span class="clause">looking for
+        <label class="slot"><span class="sr">Term</span><select id="term" name="term"></select></label></span>
+      <span class="clause">roles in
+        <label class="slot"><span class="sr">Where</span>
+          <select id="where" name="where">
+            <option value="us" selected>the US or remote</option><option value="any">any country</option>
+            <option value="remote">remote only</option><option value="ca">Canada</option>
+          </select></label>,</span>
+      <span class="clause">and I
+        <label class="slot"><span class="sr">Visa sponsorship</span>
+          <select id="visa" name="visa">
+            <option value="no" selected>don’t need</option><option value="yes">will need</option>
+          </select></label>
+        visa sponsorship.</span>
+    </p>
+  </form>
+
+  <fieldset class="fields" id="fields">
+    <legend>Fields <span class="hint">(none selected means all)</span></legend>
+    <div class="chips" id="chips"></div>
+  </fieldset>
+</header>
+
+<main id="results" class="results" tabindex="-1">
+  <div class="toolbar">
+    <label class="search"><span class="sr">Search company or role</span>
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search company or role" enterkeyhint="search">
+    </label>
+    <div class="segmented" role="group" aria-label="Show">
+      <button type="button" class="seg" data-show="fit" aria-pressed="true">Open to me</button>
+      <button type="button" class="seg" data-show="all" aria-pressed="false">Everything</button>
+    </div>
+  </div>
+  <p class="breakdown" id="breakdown" aria-live="polite"></p>
+
+  <ol class="list" id="list" aria-busy="true">
+    <li class="skeleton" aria-hidden="true"></li><li class="skeleton" aria-hidden="true"></li><li class="skeleton" aria-hidden="true"></li>
+    <li class="skeleton" aria-hidden="true"></li><li class="skeleton" aria-hidden="true"></li>
+  </ol>
+  <p class="more-wrap"><button type="button" class="more" id="more" hidden>Show more</button></p>
+  <p class="empty" id="empty" hidden></p>
+</main>
+
+<aside class="sheet" id="sheet" aria-hidden="true" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+    <button type="button" class="sheet-close" data-close aria-label="Close">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <div id="sheet-body"></div>
+  </div>
+</aside>
+
+<footer class="colophon">
+  <div class="colophon-grid">
+    <p><strong>How it works.</strong> Every hour we read thousands of employers’ own job boards and the best community lists, keep the internships, and read each posting for who can apply. The highlighted words are the employer’s. When a posting doesn’t say, we say so.</p>
+    <p id="status-line">Loading…</p>
+    <p>Download everything: <a href="data/roles.csv" download>CSV</a> · <a href="data/roles.json" download>JSON</a>. Sources and licenses: <a href="data/SOURCES.md">sources</a>. Not affiliated with any employer or university. Always confirm on the employer’s page.</p>
+  </div>
+</footer>
+<template id="row-template">
+  <li class="row">
+    <button type="button" class="row-hit">
+      <span class="row-main">
+        <span class="row-title"></span>
+        <span class="row-meta"><span class="row-company"></span><span class="row-where"></span><span class="row-when"></span></span>
+      </span>
+      <span class="row-verdict"></span>
+    </button>
+  </li>
+</template>
+</body>
+</html>

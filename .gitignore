@@ -1,0 +1,10 @@
+data/state.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+node_modules/
+test-results/
+site/data/roles.json
+site/data/roles.csv
+site/data/meta.json
