@@ -19072,5 +19072,143 @@
 "slug": "insight-partners",
 "name": "Insight Partners",
 "from": "list"
+},
+{
+"ats": "ashby",
+"slug": "super.com",
+"name": "Super",
+"from": "list"
+},
+{
+"ats": "smartrecruiters",
+"slug": "QSL",
+"name": "QSL",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "artefactnoram",
+"name": "Artefact",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "first-resonance",
+"name": "First Resonance",
+"from": "list"
+},
+{
+"ats": "workable",
+"slug": "blueprint-health",
+"name": "Blueprint AI (Mental Health)",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "runna",
+"name": "Runna",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "studentprogram",
+"name": "Esri",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "joblinks",
+"name": "AQR Capital Management",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "studentinternships",
+"name": "ISO New England",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "energysolutionsinternships",
+"name": "Energy Solutions",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "ecjobb",
+"name": "CarGurus",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "fervoenergy",
+"name": "Fervo Energy",
+"from": "list"
+},
+{
+"ats": "smartrecruiters",
+"slug": "BEUMERGroup1",
+"name": "BEUMER Group",
+"from": "list"
+},
+{
+"ats": "lever",
+"slug": "reachpower",
+"name": "Reach Labs",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "patientpointinviteonly",
+"name": "PatientPoint",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "5364856uhdfnvbkldfnbhrpkdfgbdvtyhro",
+"name": "Davidson Kempner",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "xona-space",
+"name": "Xona Space Systems",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "dept",
+"name": "DEPT",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "iconiqhandshake",
+"name": "ICONIQ Capital",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "southernpovertylawcenter",
+"name": "SPLC",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "Blacksmith",
+"name": "Blacksmith",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "cocodelivery",
+"name": "Coco Robotics",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "zyngaearlycareers",
+"name": "Zynga",
+"from": "list"
 }
 ]
