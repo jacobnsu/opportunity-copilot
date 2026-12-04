@@ -19210,5 +19210,89 @@
 "slug": "zyngaearlycareers",
 "name": "Zynga",
 "from": "list"
+},
+{
+"ats": "ashby",
+"slug": "wayve",
+"name": "Wayve",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "engelhart",
+"name": "Engelhart",
+"from": "list"
+},
+{
+"ats": "smartrecruiters",
+"slug": "Klick1",
+"name": "Klick",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "sygaldry-technologies",
+"name": "Sygaldry Technologies",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "twin-so",
+"name": "Twin Labs",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "langanengineeringandenvironmentalservicesllc",
+"name": "Langan Engineering & Environmental Services",
+"from": "list"
+},
+{
+"ats": "lever",
+"slug": "diamondfoundry",
+"name": "Diamond Foundry",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "mubit",
+"name": "Mubit",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "podium-automation",
+"name": "Podium Automation",
+"from": "list"
+},
+{
+"ats": "workable",
+"slug": "costello-medical",
+"name": "Costello Medical",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "starfish-space-inc",
+"name": "Starfish Space",
+"from": "list"
+},
+{
+"ats": "workable",
+"slug": "pacific-defense",
+"name": "Pacific Defense",
+"from": "list"
+},
+{
+"ats": "lever",
+"slug": "sonatype",
+"name": "Sonatype",
+"from": "list"
+},
+{
+"ats": "lever",
+"slug": "chirprobotics",
+"name": "CHIRP Robotics",
+"from": "list"
 }
 ]
