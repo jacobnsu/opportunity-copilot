@@ -176,3 +176,28 @@ def test_pursuing_an_mba_is_a_degree_limit():
     out = c.eligibility("Currently enrolled at an accredited university, pursuing an MBA, and on track to graduate "
                                "no earlier than December 2027.", ["Summer 2027"])
     assert out["degree"] == "masters"
+
+
+@pytest.mark.parametrize("title", ["Investment Fellow", "Summer Investment Analyst", "Winternship",
+                                   "Operations Coordinator Intern", "Wintership 2027", "Product Manager Intern"])
+def test_student_titles(title):
+    assert c.is_internship(title)
+
+
+@pytest.mark.parametrize("title", ["Senior Investment Fellow", "Full-time Investment Analyst", "VC Partner",
+                                   "Internship Coordinator", "Operations Coordinator", "Investment Fellow - Full Time",
+                                   "VP, Summer Investment Analyst Program", "Intern Program Manager"])
+def test_unrelated_staff_titles(title):
+    assert not c.is_internship(title)
+
+
+def test_venture_signals_and_winter():
+    assert c.terms("2027 Winternship")[0] == ["Winter 2027"]
+    assert c.terms("Wintership 2027")[0] == ["Winter 2027"]
+    for title in ("Venture Capital Intern", "VC Intern", "AI Venture Capital Investment Fellow"):
+        assert c.category(title, hint="Software") == "vc"
+    assert c.category("Investment Fellow", "Venture Capital", "Software") == "vc"
+    assert c.category("Summer Investment Analyst", vc_firm=True) == "vc"
+    assert c.category("Summer Investment Analyst") == "finance"
+    assert c.category("Software Engineering Intern", vc_firm=True) == "software"
+    assert c.category("Operations Coordinator Intern", vc_firm=True) == "business"

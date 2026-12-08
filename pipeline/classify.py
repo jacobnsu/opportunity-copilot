@@ -12,7 +12,7 @@ from html.parser import HTMLParser
 from typing import Dict, List, Optional, Tuple
 
 # Bump when the reading rules change: the next build re-reads every posting instead of trusting cached facts.
-VERSION = 2
+VERSION = 3
 
 # ---------------------------------------------------------------------------------------
 # Text helpers
@@ -85,18 +85,21 @@ def sentences(text: str) -> List[str]:
 # Is it an internship?
 # ---------------------------------------------------------------------------------------
 
-_INTERN = re.compile(r"\b(intern|interns|internship|internships|co-?op|coop|externship|apprentice(ship)?|"
+_INTERN = re.compile(r"\b(intern|interns|internship|internships|winternships?|winterships?|investment fellows?(?:hip)?|summer investment analyst|co-?op|coop|externship|apprentice(ship)?|"
                      r"summer (analyst|associate|scholar|fellow|program)|student (researcher|worker|trainee)|"
                      r"(working|work) student|werkstudent|stagiaire|praktikum|placement year|industrial placement)\b", re.I)
-_NOT_INTERN = re.compile(r"\b(senior|sr\.?|staff|principal|manager|director|head of|lead|vp|vice president|"
-                         r"internal|international (?!intern))\b", re.I)
 _PROGRAMS = re.compile(r"\b(insight (day|program|week)|discovery (day|program)|explore program|early insight|"
                        r"spring week|launch program|first[- ]year program|sophomore program|diversity program)\b", re.I)
 
 
 def is_internship(title: str) -> bool:
     t = title or ""
-    if re.search(r"\b(senior|sr\.|staff|principal|manager|director|head of|lead|coordinator|specialist|recruiter)\b", t, re.I):
+    if re.search(r"\b(senior|sr|staff|principal|director|head of|lead|specialist|recruiter|vp|vice president)\b", t, re.I):
+        return False
+    if re.search(r"\b(manager|coordinator)\b", t, re.I) and not re.search(
+            r"\b(coordinator|product manager)\s+intern(?:ship)?\b", t, re.I):
+        return False
+    if re.search(r"\b(full[- ]time|permanent)\b", t, re.I) and not re.search(r"\bintern(ship)?\b", t, re.I):
         return False
     if _PROGRAMS.search(t):
         return True
@@ -116,6 +119,7 @@ _TERM = re.compile(r"\b(summer|fall|autumn|spring|winter)\s*[-'’/ ]?\s*(20\d\d
 
 def terms(title: str, text: str = "", hints: Optional[List[str]] = None) -> Tuple[List[str], str]:
     """Return (["Summer 2027", ...], "stated"|"hint"|"unknown")."""
+    title = re.sub(r"\bwin(?:ter|tern)ships?\b", "Winter", title or "", flags=re.I)
     found = []
     for source in (title or "", text[:4000] if text else ""):
         if source is title:
@@ -149,6 +153,7 @@ CATEGORIES = [
     ("software", "Software", r"\b(software|swe|developer|full[- ]?stack|front[- ]?end|back[- ]?end|mobile|ios|android|web|devops|sre|site reliability|cloud|platform|infrastructure|programm\w*|engineering intern)\b"),
     ("hardware", "Hardware & Electrical", r"\b(hardware|electrical|electronics?|fpga|asic|embedded|firmware|silicon|chip|rf|vlsi|semiconductor|photonic\w*)\b"),
     ("engineering", "Mechanical, Civil & Other Engineering", r"\b(mechanical|civil|chemical|aerospace|manufactur\w*|industrial|structural|materials|process engineer\w*|environmental engineer\w*|robotics|systems engineer\w*)\b"),
+    ("vc", "Venture Capital", r"\b(venture capital|vc|venture (?:invest\w*|analyst|associate|fellow|scout)|startup investing)\b"),
     ("product", "Product", r"\b(product manag\w*|product owner|\bpm\b|program manag\w*|technical program)\b"),
     ("design", "Design & UX", r"\b(design\w*|ux|ui|user experience|user research|creative|graphic|visual|motion|brand designer)\b"),
     ("research", "Research & Science", r"\b(research\w*|scientist|science|lab|biolog\w*|chemist\w*|physic\w*|neuro\w*)\b"),
@@ -167,7 +172,14 @@ _SIMPLIFY_CATEGORY = {"Software": "software", "Software Engineering": "software"
                       "Product Management": "product", "Quant": "quant"}
 
 
-def category(title: str, department: str = "", hint: Optional[str] = None) -> str:
+def category(title: str, department: str = "", hint: Optional[str] = None, vc_firm: bool = False) -> str:
+    title = title or ""
+    investing = re.search(r"\b(invest(?:ing|ment|ments|or)|deal sourcing|venture scout|diligence)\b", title, re.I)
+    technical = re.search(r"\b(engineer\w*|developer|software|scientist|swe|design\w*)\b", title, re.I)
+    if not technical and (investing or re.search(r"\b(analyst|fellow|associate|scout|intern)\b", title, re.I)):
+        if re.search(r"\b(venture capital|vc|venture investing)\b", title + " " + department, re.I) or (
+                vc_firm and (investing or re.search(r"\b(summer analyst|venture fellow|scout)\b", title, re.I))):
+            return "vc"
     for key, pattern in _CAT_RE:
         if pattern.search(title or ""):
             return key
