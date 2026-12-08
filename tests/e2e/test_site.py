@@ -17,7 +17,7 @@ sync_api = pytest.importorskip("playwright.sync_api")
 expect = sync_api.expect
 
 SITE = Path(__file__).resolve().parents[2] / "site"
-CATEGORIES = {"software": "Software", "finance": "Finance & Accounting", "other": "Other"}
+CATEGORIES = {"vc": "Venture Capital", "consulting": "Consulting", "software": "Software", "finance": "Finance & Accounting", "other": "Other"}
 
 
 def role(i, title, **extra):
@@ -37,6 +37,17 @@ ROLES = [
     role(6, "No Sponsorship Intern", v="none", vq="We will not sponsor visas for this role.", ay=1, ayq="All class years welcome."),
     role(7, "<img src=x onerror=alert(1)> Injected Intern", gq="<b>bold</b>", g=[2030]),
     role(8, "London Intern", l=["London"], co="INTL"),
+    role(9, "VC Winternship", k="vc", l=["San Francisco, CA"], s=["Winter 2027"], **{"$": "$20/hr"}),
+    role(10, "Strategy Intern", k="consulting", l=["Palo Alto, CA (Hybrid)"]),
+    role(11, "Early Analyst", w={"from": "2028-12", "to": "2029-06"}, wq="Graduate by June 2029.", l=["Remote - US"], r=1),
+    role(12, "International Remote", l=["Remote - Canada"], r=1, co="CA"),
+    role(13, "Tokyo Intern", l=["Tokyo, Japan"], co="INTL"),
+    role(14, "Community Intern", l=["Oakland, CA"], ln="Class of 2029", src=["Underclassmen list"]),
+    role(15, "Restricted Intern", l=["Remote - New York only"], r=1),
+    role(16, "Visa Intern", g=[2029], gq="Class of 2029 required.", v="none", vq="No sponsorship.", l=["Remote"], r=1),
+    role(17, "Graduate Intern", g=[2029], gq="Class of 2029 required.", d="masters", dq="MBA only.", l=["Remote"], r=1),
+    role(18, "Later Intern", w={"from": "2029-06", "to": "2029-12"}, wq="June to December 2029."),
+    role(19, "Worldwide Intern", l=["Worldwide"], r=1, co="?", **{"$": "$200/hr"}),
 ]
 META = {"updated": "2026-11-21T06:00Z", "count": len(ROLES), "boards": {"registered": 10, "polled": 10, "ok": 10},
         "lists": {"Simplify": {"ok": True, "count": 1}}, "new_24h": 1, "categories": CATEGORIES}
@@ -146,4 +157,53 @@ def test_phone_width_has_no_sideways_scroll(browser, site_url):
     assert page.evaluate("document.documentElement.scrollWidth") <= 375
     page.locator("#list .row-hit").first.click()
     page.locator("#sheet .d-title").wait_for()
+    assert not errors
+
+
+def test_preset_and_previous_choices(browser, site_url):
+    page, errors = open_page(browser, site_url, width=375)
+    assert [page.input_value("#" + k) for k in ("grad", "where", "term", "visa")] == ["2030", "us", "Summer 2027", "no"]
+    expect(page.locator("#status-line")).to_contain_text("2026-11-21 06:00 UTC")
+    page.select_option("#grad", "2028")
+    page.select_option("#visa", "yes")
+    page.click(".chip[data-k=software]")
+    page.click("#preset")
+    assert page.input_value("#grad") == "2030" and page.input_value("#where") == "bay"
+    assert page.input_value("#visa") == "yes"
+    shown = titles(page)
+    assert shown[:2] == ["VC Winternship", "Strategy Intern"]
+    assert "Early Analyst" in shown and "Worldwide Intern" in shown
+    assert not set(shown) & {"International Remote", "Restricted Intern", "Visa Intern", "Graduate Intern"}
+    assert page.evaluate("document.documentElement.scrollWidth") <= 375
+    page.locator("[data-id='9'] .row-hit").click()
+    expect(page.locator("#sheet-body")).to_contain_text("$20/hr")
+    page.keyboard.press("Escape")
+    page.reload()
+    expect(page.locator("#preset")).to_have_attribute("aria-pressed", "true")
+    page.select_option("#term", "winter")
+    assert titles(page) == ["VC Winternship"]
+    page.select_option("#term", "")
+    page.select_option("#where", "jp")
+    assert titles(page) == ["Tokyo Intern"]
+    page.click("#preset")
+    assert page.input_value("#grad") == "2028" and page.input_value("#where") == "us"
+    expect(page.locator(".chip[data-k=software]")).to_have_attribute("aria-pressed", "true")
+    assert not errors
+
+
+def test_early_grad_evidence_and_restrictions(browser, site_url):
+    page, errors = open_page(browser, site_url)
+    assert "Later Intern" not in titles(page) and "Graduate Intern" not in titles(page)
+    expect(page.locator("[data-id='11']")).to_contain_text("Maybe, early-grad play")
+    expect(page.locator("[data-id='14']")).to_contain_text("Maybe, unconfirmed lead")
+    page.click("[data-id='11'] .row-hit")
+    expect(page.locator(".d-quote")).to_contain_text("Graduate by June 2029.")
+    page.keyboard.press("Escape")
+    expect(page.locator("#sheet")).to_be_hidden()
+    page.select_option("#visa", "yes")
+    assert "Visa Intern" not in titles(page)
+    page.select_option("#grad", "2029")
+    expect(page.locator("[data-id='11']")).to_contain_text("Your year")
+    page.select_option("#where", "remote")
+    assert "Strategy Intern" not in titles(page) and "International Remote" in titles(page)
     assert not errors

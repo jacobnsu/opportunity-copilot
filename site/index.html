@@ -7,7 +7,7 @@
 <meta name="description" content="Every internship we can find, checked against each employer's own words about who can apply. Pick your class year and see what is open to you.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Internships you can actually apply to">
-<meta property="og:description" content="Thousands of internships, each checked for who can apply, in the employer's own words. Updated every hour.">
+<meta property="og:description" content="Thousands of internships, each checked for who can apply, in the employer's own words. Check the latest crawl time on the page.">
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
@@ -40,6 +40,7 @@
         <label class="slot"><span class="sr">Where</span>
           <select id="where" name="where">
             <option value="us" selected>the US or remote</option><option value="any">any country</option>
+            <option value="bay">the Bay Area or remote</option><option value="jp">Japan</option>
             <option value="remote">remote only</option><option value="ca">Canada</option>
           </select></label>,</span>
       <span class="clause">and I
@@ -51,6 +52,10 @@
     </p>
   </form>
 
+  <div class="presets">
+    <button type="button" class="chip" aria-pressed="false" id="preset">VC &amp; consulting · 2030</button>
+    <span id="preset-note" class="hint">Bay Area or remote · saved on this device</span>
+  </div>
   <fieldset class="fields" id="fields">
     <legend>Fields <span class="hint">(none selected means all)</span></legend>
     <div class="chips" id="chips"></div>
@@ -90,9 +95,9 @@
 
 <footer class="colophon">
   <div class="colophon-grid">
-    <p><strong>How it works.</strong> Every hour we read thousands of employers’ own job boards and the best community lists, keep the internships, and read each posting for who can apply. The highlighted words are the employer’s. When a posting doesn’t say, we say so.</p>
+    <p><strong>How it works.</strong> We check public job boards and community lists on a best-effort schedule. Runs can be delayed or skipped. The highlighted words are the employer’s. When a posting doesn’t say, we say so.</p>
     <p id="status-line">Loading…</p>
-    <p>Download everything: <a href="data/roles.csv" download>CSV</a> · <a href="data/roles.json" download>JSON</a>. Sources and licenses: <a href="data/SOURCES.md">sources</a>. Not affiliated with any employer or university. Always confirm on the employer’s page.</p>
+    <p>Download everything: <a href="data/roles.csv" download>CSV</a> · <a href="data/roles.json" download>JSON</a>. <a href="data/programs.json">Program directory</a> · Sources and licenses: <a href="data/SOURCES.md">sources</a>. Not affiliated with any employer or university. Always confirm on the employer’s page.</p>
   </div>
 </footer>
 <template id="row-template">

@@ -18,7 +18,9 @@
   };
 
   let roles = [], meta = null, byId = new Map(), shown = PAGE, lastOpener = null, filtered = [];
-  const saved = store.get(KEY) || {};
+  const PRESET = "oc.venture.v1";
+  let active = store.get("oc.venture.active") === true;
+  const saved = store.get(active ? PRESET : KEY) || {};
   const profile = {
     grad: String(saved.grad || "2030"), term: saved.term || "", where: saved.where || "us",
     visa: saved.visa || "no", fields: Array.isArray(saved.fields) ? saved.fields : [], show: saved.show || "fit", q: "",
@@ -58,6 +60,22 @@
       else if (listed.length) Object.assign(out, { v: "unstated", why: "A community list says this is for the Class of " + listed.join(" or ") + ". Check the posting." });
     }
 
+    // A possible accelerated graduation never relaxes separate degree or visa rules.
+    if (G === 2030 && !r.ay && out.v !== "yes") {
+      const windowKnown = r.w && (r.w.from || r.w.to);
+      const fitsEarly = windowKnown ? (!r.w.from || r.w.from <= "2029-05") && (!r.w.to || r.w.to >= "2029-05")
+        : r.g?.includes(2029) && !r.ga?.includes(2030);
+      if (fitsEarly) {
+        out.v = "maybe";
+        out.special = "Maybe, early-grad play";
+        out.why = "May 2029 fits this requirement. Your planned May 2030 graduation falls outside it.";
+      } else if (!windowKnown && !r.g?.length && /class(?:es)?(?: of)?\s+(?:20\d\d[\s,/&–-]+)*2029\b/i.test(r.ln || "") && !/2030/.test(r.ln)) {
+        out.v = "maybe";
+        out.special = "Maybe, unconfirmed lead";
+        out.why = "Only a community list mentions the Class of 2029. Confirm eligibility with the employer.";
+      }
+    }
+
     // Degree
     if (r.d === "phd" || r.d === "masters") { worse("no"); out.notes.push({ t: r.d === "phd" ? "This is for PhD students." : "This is for graduate students (master’s or MBA).", q: r.dq }); }
     else if (r.d === "high_school") { worse("no"); out.notes.push({ t: "This is for high school students.", q: r.dq }); }
@@ -73,6 +91,7 @@
       out.notes.push({ t: "Requires U.S. citizenship or a clearance.", q: r.vq });
     }
     if (out.v === "no" && out.notes.length && out.why.startsWith("The posting doesn’t")) out.why = out.notes[0].t;
+    out.label = (out.v === "maybe" && out.special) || LABEL[out.v];
     return out;
   }
 
@@ -83,13 +102,32 @@
   }
 
   /* ---------------- Filters ---------------- */
+  const BAY = /\b(san francisco|sf bay|bay area|silicon valley|san jose|mountain view|palo alto|menlo park|redwood city|san mateo|south san francisco|san bruno|burlingame|san carlos|san rafael|cupertino|santa clara|sunnyvale|milpitas|fremont|berkeley|oakland|emeryville|hayward|pleasanton|walnut creek|foster city|los gatos|campbell|sf,? ca)\b/i;
+  const JAPAN = /\b(japan|tokyo|osaka|kyoto|yokohama|nagoya|fukuoka|sapporo|kobe|jp)\b|日本|東京|大阪|京都/iu;
+  function bayOrRemote(r) {
+    if (r.l.some((l) => BAY.test(l) && !/costa rica|philippines|new zealand/i.test(l))) return true;
+    if (!r.r) return false;
+    // A remote flag alone doesn't override a named jurisdiction.
+    if (!r.l.length) return r.co === "US" || r.co === "?";
+    return r.l.some((l) => {
+      if (/\b(except|excluding|outside|excludes|not in|non[- ]?us)\b/i.test(l)) return false;
+      const area = l.replace(/\b(fully remote|remote|anywhere|worldwide|global|us only|united states(?: of america)?|usa|u\.?s\.?a?|california|north america|only|based|in|within)\b/gi, "")
+        .replace(/[\s,.()|/–—-]/g, "");
+      return (!area || (area === "CA" && r.co === "US")) &&
+        (r.co === "US" || r.co === "?" || /\b(worldwide|global|anywhere|united states|usa|us)\b/i.test(l));
+    });
+  }
   function inPlace(r, where) {
+    if (where === "bay") return bayOrRemote(r);
+    if (where === "jp") return r.l.some((l) => JAPAN.test(l));
     if (where === "any") return true;
     if (where === "remote") return !!r.r;
     if (where === "ca") return r.co === "CA";
     return r.co === "US" || r.co === "?"; // unknown locations stay in; the row says where it is
   }
-  function inTerm(r, term) { return !term || !r.s.length || r.s.includes(term); }
+  function inTerm(r, term) {
+    if (term === "winter") return /\b(win(?:ter|tern)ships?|winter)\b/i.test(r.t) || r.s.some((t) => t.startsWith("Winter "));
+    return !term || !r.s.length || r.s.includes(term); }
   function matches(r, q) {
     if (!q) return true;
     return (r._hay || (r._hay = (r.c + " " + r.t + " " + r.l.join(" ")).toLowerCase())).includes(q);
@@ -107,7 +145,9 @@
       counts[r._v.v]++;
       base.push(r);
     }
-    base.sort((a, b) => STANDING[a._v.v] - STANDING[b._v.v] || (b.p || b.f).localeCompare(a.p || a.f) || a.c.localeCompare(b.c));
+    const priority = (r) => r.k === "vc" ? 0 : r.k === "consulting" ||
+      /^(?:mckinsey\b|bain (?:&|and) company|bain$|boston consulting group\b|bcg\b)/i.test(r.c) ? 1 : 2;
+    base.sort((a, b) => (active ? priority(a) - priority(b) : 0) || STANDING[a._v.v] - STANDING[b._v.v] || (b.p || b.f).localeCompare(a.p || a.f) || a.c.localeCompare(b.c));
     return { list: base, counts, byField };
   }
 
@@ -140,7 +180,7 @@
       const when = $(".row-when", li);
       when.textContent = whenText(r.p || r.f.slice(0, 10));
       if (isNew(r)) when.classList.add("new");
-      $(".row-verdict", li).append(pill(r._v.v));
+      $(".row-verdict", li).append(pill(r._v));
       if (r._v.quote) {
         const q = document.createElement("span");
         q.className = "row-quote";
@@ -148,7 +188,7 @@
         q.append(m);
         $(".row-hit", li).append(q);
       }
-      $(".row-hit", li).setAttribute("aria-label", r.t + ", " + r.c + ". " + LABEL[r._v.v]);
+      $(".row-hit", li).setAttribute("aria-label", r.t + ", " + r.c + ". " + r._v.label);
       if (append) { li.classList.add("enter"); li.style.setProperty("--i", String(Math.min(i, 12))); }
       frag.append(li);
     });
@@ -162,7 +202,7 @@
       "Nothing matches every choice yet. Try another term, more fields, or “Everything”.";
   }
 
-  function pill(v) {
+  function pill({ v, label }) {
     const s = document.createElement("span");
     s.className = "pill " + v;
     const i = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -170,7 +210,7 @@
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", { yes: "M2.5 6.3l2.3 2.2 4.7-5", maybe: "M3 6h6", unstated: "M6 3.2v.1M6 5.4v3.4", no: "M3.3 3.3l5.4 5.4M8.7 3.3l-5.4 5.4" }[v]);
     path.setAttribute("fill", "none"); path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "1.7"); path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round");
-    i.append(path); s.append(i, document.createTextNode(LABEL[v]));
+    i.append(path); s.append(i, document.createTextNode(label));
     return s;
   }
 
@@ -312,7 +352,7 @@
     nodes.push(m);
 
     const box = el("section", "d-verdict"); box.setAttribute("aria-label", "Who can apply");
-    box.append(pill(v.v));
+    box.append(pill(v));
     if (v.quote) box.append(quoteEl(v.quote, "d-quote"));
     box.append(el("p", "d-why", v.why));
     v.notes.forEach((n) => { if (n.q) box.append(quoteEl(n.q, "d-quote")); box.append(el("p", "d-why", n.t)); });
@@ -328,6 +368,8 @@
 
     const dl = el("dl", "d-facts");
     const fact = (k, val) => { if (!val) return; const d = el("div"); d.append(el("dt", null, k)); const dd = el("dd"); if (typeof val === "string") dd.textContent = val; else dd.append(val); d.append(dd); dl.append(d); };
+    if (r.stale) fact("Availability", "Last seen on an earlier crawl. This board did not respond.");
+    if (r.vc_firm) fact("Source type", "VC firm board");
     fact("Term", r.s.length ? r.s.join(", ") + (r.sb === "hint" ? " (from a community list)" : "") : "Not stated");
     fact("Posted", r.p ? whenText(r.p).replace(/^Posted /, "") : null);
     fact("First seen here", new Date(r.f.replace("Z", ":00Z")).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }));
@@ -343,14 +385,15 @@
   /* ---------------- Status line ---------------- */
   function drawStatus() {
     if (!meta) return;
-    const updated = new Date(meta.updated.replace("Z", ":00Z"));
-    const mins = Math.max(0, Math.round((Date.now() - updated) / 6e4));
-    const ago = mins < 1 ? "just now" : mins < 60 ? say(mins, "minute", "minutes") + " ago" : mins < 1440 ? say(Math.round(mins / 60), "hour", "hours") + " ago" :
-      updated.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    const s = $("#status-line"); s.replaceChildren();
-    const live = el("span", mins < 180 ? "live" : null, "Updated " + ago + ".");
-    s.append(live, document.createTextNode(" " + num.format(meta.boards.ok) + " employer job boards checked, plus " +
-      Object.entries(meta.lists).filter(([, v]) => v.ok).map(([k]) => k).join(" and ") + "."));
+    const stamp = new Date(meta.updated);
+    const when = Number.isFinite(stamp.getTime()) ? stamp.toISOString().slice(0, 16).replace("T", " ") + " UTC" : "unavailable";
+    const boards = meta.boards;
+    const failed = Object.entries(meta.lists).filter(([, v]) => !v.ok).map(([name]) => name);
+    $("#status-line").textContent = "Last crawl " + when + ". " + num.format(boards.ok) + " boards checked, " +
+      num.format(boards.polled - boards.ok) + " failed. " +
+      (meta.descriptions ? num.format(meta.descriptions.failed || 0) + " descriptions unavailable. " : "") +
+      (meta.disabled?.SmartRecruiters ? "SmartRecruiters excluded by robots rules. " : "") +
+      (failed.length ? "Unavailable sources include " + failed.join(", ") + "." : "");
   }
 
   /* ---------------- Profile controls ---------------- */
@@ -363,18 +406,34 @@
     const terms = Object.keys(counts).filter((t) => counts[t] >= 5 && !over(t))
       .sort((a, b) => a.split(" ")[1] - b.split(" ")[1] || SEASONS[a.split(" ")[0]] - SEASONS[b.split(" ")[0]]);
     const sel = $("#term");
-    sel.replaceChildren(new Option("any term", ""), ...terms.map((t) => new Option(t, t)));
-    if (!profile.term || !terms.includes(profile.term)) {
+    sel.replaceChildren(new Option("any term", ""), new Option("winter & winterships", "winter"), ...terms.map((t) => new Option(t, t)));
+    if (profile.term !== "winter" && (!profile.term || !terms.includes(profile.term))) {
       const busiest = terms.slice().sort((a, b) => counts[b] - counts[a])[0] || "";
       profile.term = saved.term === "" ? "" : busiest;
     }
     sel.value = profile.term;
   }
 
-  function save() { const { q, ...rest } = profile; store.set(KEY, rest); }
+  function save() { const { q, ...rest } = profile; store.set(active ? PRESET : KEY, rest); }
   function update(animate = true) { shown = PAGE; save(); render(animate); }
 
+  function syncProfile() {
+    $("#preset").setAttribute("aria-pressed", String(active));
+    $("#preset-note").textContent = active ? "VC first, then consulting. Select again to restore your choices." : "Bay Area or remote · saved on this device";
+    for (const id of ["grad", "where", "term", "visa"]) $("#" + id).value = profile[id];
+    document.querySelectorAll(".seg").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.show === profile.show)));
+  }
   function wire() {
+    $("#preset").addEventListener("click", () => {
+      if (!meta) return;
+      save();
+      active = !active;
+      store.set("oc.venture.active", active);
+      const target = store.get(active ? PRESET : KEY);
+      Object.assign(profile, target || { grad: "2030", where: "bay", fields: [], term: "", show: "fit" });
+      syncProfile();
+      update();
+    });
     $("#grad").value = profile.grad;
     $("#where").value = profile.where;
     $("#visa").value = profile.visa;
@@ -447,6 +506,7 @@
     }
     roles.forEach((r) => { r.l = r.l || []; r.s = r.s || []; r.src = r.src || []; byId.set(r.id, r); });
     buildTerms();
+    syncProfile();
     drawStatus();
     render(false);
     fromHash();

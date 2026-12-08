@@ -246,3 +246,7 @@ button { font: inherit; color: inherit; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; scroll-snap-align: start; }
 }
+
+.presets { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .8rem; margin-top: 1rem; }
+.presets .hint { font-size: .86rem; }
+.slot, .slot select { max-width: 100%; }
