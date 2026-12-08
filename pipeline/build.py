@@ -4,12 +4,14 @@
     python -m pipeline.build --limit 200     # quick local run on 200 boards
 
 Writes site/data/roles.json, site/data/meta.json, site/data/roles.csv and updates data/state.json and
-data/registry.json. A failed board keeps its previous roles (two consecutive misses are needed to drop one).
+data/registry.json. A failed board keeps its previous roles (three consecutive misses are needed to drop one).
 """
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import csv
+import os
 import io
 import json
 import re
@@ -123,10 +125,14 @@ def compact(role: Dict[str, Any], facts: Dict[str, Any], seen: Dict[str, Any]) -
     out = {
         "id": seen["id"], "c": role["company"].strip()[:120], "t": role["title"].strip()[:200], "u": role["url"],
         "l": [l for l in (role.get("locations") or []) if l][:6], "co": where["country"], "r": 1 if where["remote"] else 0,
-        "k": classify.category(role["title"], role.get("dept") or "", role.get("category_hint")),
+        "k": classify.category(role["title"], role.get("dept") or "", role.get("category_hint"), role.get("vc_firm", False)),
         "kind": classify.kind_of(role["title"]), "s": facts.get("terms") or [], "sb": facts.get("term_basis"),
         "p": role.get("posted"), "f": seen["first_seen"], "src": role["src"], "ats": role["ats"],
     }
+    if role.get("vc_firm"):
+        out["vc_firm"] = True
+    if role.get("_kept"):
+        out["stale"] = True
     if role.get("pay") or elig.get("pay"):
         out["$"] = role.get("pay") or elig.get("pay")
     if elig.get("window"):
@@ -157,6 +163,21 @@ def compact(role: Dict[str, Any], facts: Dict[str, Any], seen: Dict[str, Any]) -
     return out
 
 
+def migrate_keys(state):
+    """Rekey from the saved URL itself. Only its exact successor inherits a legacy ID."""
+    prior = state["roles"]
+    facts = state.setdefault("facts", {})
+    for key, old in list(prior.items()):
+        if not key.startswith(("url:", "wd:")):
+            continue
+        url = (old.get("snapshot") or {}).get("url")
+        new = sources.posting_key(url)
+        if new and new != key and new not in prior:
+            prior[new] = prior.pop(key)
+            if key in facts:
+                facts[new] = facts.pop(key)
+
+
 def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]:
     DATA.mkdir(exist_ok=True)
     SITE_DATA.mkdir(parents=True, exist_ok=True)
@@ -165,10 +186,26 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
     if state.get("facts_version") != classify.VERSION:
         state["facts"] = {}
         state["facts_version"] = classify.VERSION
+    migrate_keys(state)
     cache = state.setdefault("facts", {})
     boards = registry[:limit] if limit else registry
 
     results, board_status = poll_boards(boards, cache)
+    vc_boards = {"%(ats)s:%(slug)s" % b for b in boards if b.get("vc_firm")}
+    failures = Counter(s["error"] for s in board_status.values() if not s["ok"])
+    descriptions = Counter()
+    stale = Counter()
+    for bid, rows in results.items():
+        for role in rows:
+            if bid in vc_boards:
+                role["vc_firm"] = True
+            if role.get("text") is None:
+                descriptions["cached"] += 1
+            elif role["text"].strip():
+                descriptions["read"] += 1
+            else:
+                descriptions["failed"] += 1
+                board_status[bid]["missing_text"] = board_status[bid].get("missing_text", 0) + 1
     list_roles: List[Dict[str, Any]] = []
     list_status = {}
     if not skip_lists:
@@ -186,7 +223,7 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
     added = 0
     for row in list_roles:
         found = sources.board_from_url(row.get("url"))
-        if found and (found["ats"], found["slug"].lower()) not in known and added < 400:
+        if found and found["ats"] in sources.READERS and (found["ats"], found["slug"].lower()) not in known and added < 400:
             registry.append({"ats": found["ats"], "slug": found["slug"], "name": row.get("company") or found["slug"], "from": "list"})
             known.add((found["ats"], found["slug"].lower()))
             added += 1
@@ -213,15 +250,27 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
         role["src"] = [role["via"]]
         merged[rk] = role
 
-    # Keep roles from boards that failed this run (two misses in a row are needed to drop them).
+    # Keep roles from boards that failed this run (three misses in a row are needed to drop them).
     previous = state.get("roles", {})
     failed_boards = {bid for bid, s in board_status.items() if not s["ok"]}
     for rk, old in previous.items():
         if rk in merged:
             continue
-        if old.get("board") in failed_boards and old.get("misses", 0) < 2 and old.get("snapshot"):
-            merged[rk] = dict(old["snapshot"], _kept=True)
+        bid = old.get("board")
+        if bid in failed_boards:
+            misses = old.get("misses", 0) + 1
+            action = "removed"
+            if misses < 3 and old.get("snapshot"):
+                merged[rk] = dict(old["snapshot"], _kept=True)
+                action = "retained"
+            stale[action] += 1
+            print("Board failure", bid, "role", old["id"], "miss", misses, action)
+        elif bid and bid.startswith("smartrecruiters:"):
+            stale["disabled_source"] += 1
 
+    for bid, status in sorted(board_status.items()):
+        if not status["ok"] or status.get("missing_text"):
+            print("Board audit", bid, status)
     out_roles, new_state = [], {}
     for rk, role in merged.items():
         old = previous.get(rk)
@@ -243,14 +292,17 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
         snapshot = {k: v for k, v in role.items() if k not in ("text",)}
         new_state[rk] = {"id": seen["id"], "first_seen": seen["first_seen"], "board": board,
                          "misses": (old.get("misses", 0) + 1) if role.get("_kept") else 0, "snapshot": snapshot}
-    for stale in set(cache) - set(new_state):
-        cache.pop(stale, None)
+    for obsolete in set(cache) - set(new_state):
+        cache.pop(obsolete, None)
 
     out_roles.sort(key=lambda r: (r["f"], r["p"] or ""), reverse=True)
     state["roles"] = new_state
     meta = {
         "updated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "count": len(out_roles),
         "boards": {"registered": len(registry), "polled": len(board_status), "ok": sum(1 for s in board_status.values() if s["ok"])},
+        "commit": os.getenv("GITHUB_SHA"), "run": os.getenv("GITHUB_RUN_ID"),
+        "disabled": {"SmartRecruiters": sum(b["ats"] == "smartrecruiters" for b in boards)},
+        "poll_errors": dict(failures), "descriptions": dict(descriptions), "stale": dict(stale),
         "lists": list_status, "new_24h": sum(1 for r in out_roles if r["f"] >= (NOW - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%MZ")),
         "categories": classify.CATEGORY_LABELS,
     }
@@ -266,7 +318,7 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
     (SITE_DATA / "SOURCES.md").write_text((DATA / "SOURCES.md").read_text(encoding="utf-8"), encoding="utf-8")
     (DATA / "registry.json").write_text(json.dumps(registry, ensure_ascii=False, indent=0), encoding="utf-8")
     (DATA / "state.json").write_text(json.dumps(state, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print("published %d roles (%d new in 24h); registry %d boards (+%d discovered)" % (len(out_roles), meta["new_24h"], len(registry), added))
+    print("built %d roles (%d new in 24h); registry %d boards (+%d discovered)" % (len(out_roles), meta["new_24h"], len(registry), added))
     return meta
 
 
