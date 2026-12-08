@@ -172,7 +172,16 @@ def migrate_keys(state):
             continue
         url = (old.get("snapshot") or {}).get("url")
         new = sources.posting_key(url)
-        if new and new != key and new not in prior:
+        if new and new != key and new in prior:
+            # An embedded listing can already have a direct employer record.
+            target = prior[new]
+            aliases = target.setdefault("aliases", [])
+            for alias in [old["id"], *old.get("aliases", [])]:
+                if alias != target["id"] and alias not in aliases:
+                    aliases.append(alias)
+            prior.pop(key)
+            facts.pop(key, None)
+        elif new and new != key:
             prior[new] = prior.pop(key)
             if key in facts:
                 facts[new] = facts.pop(key)
@@ -292,11 +301,15 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
         if not role.get("url") or not role["url"].startswith("https://"):
             continue
         item = compact(role, facts, seen)
+        if old and old.get("aliases"):
+            item["aliases"] = old["aliases"]
         out_roles.append(item)
         board = "%s:%s" % (role["ats"], role["key"].split(":")[1]) if role["ats"] in sources.READERS else None
         snapshot = {k: v for k, v in role.items() if k not in ("text",)}
         new_state[rk] = {"id": seen["id"], "first_seen": seen["first_seen"], "board": board,
                          "misses": (old.get("misses", 0) + 1) if role.get("_kept") else 0, "snapshot": snapshot}
+        if item.get("aliases"):
+            new_state[rk]["aliases"] = item["aliases"]
     for obsolete in set(cache) - set(new_state):
         cache.pop(obsolete, None)
 

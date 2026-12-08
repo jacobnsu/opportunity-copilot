@@ -34,6 +34,7 @@
   function verdict(r, p) {
     const G = Number(p.grad), gradMonth = G + "-05";
     const out = { v: "unstated", why: "The posting doesn’t say which class years can apply.", quote: null, notes: [] };
+    let listed = [];
     const worse = (v) => { if (STANDING[v] > STANDING[out.v] || out.v === "yes") out.v = v; };
 
     // Year
@@ -55,7 +56,7 @@
         why: (r.gp ? "The employer prefers the Class of " : "Read against the term, this is for the Class of ") + years + "; you graduate in " + G + "." });
     } else if (r.ln) {
       const m = r.ln.match(/Class(?:es)?(?: of)?\s+((?:20\d\d\s*[\/,&–-]?\s*(?:and\s+)?)+)/i);
-      const listed = m ? (m[1].match(/20\d\d/g) || []).map(Number) : [];
+      listed = m ? (m[1].match(/20\d\d/g) || []).map(Number) : [];
       if (listed.includes(G)) Object.assign(out, { v: "maybe", why: "A community list says this is for the Class of " + listed.join(" or ") + ". That’s a lead, not proof. Check the posting." });
       else if (listed.length) Object.assign(out, { v: "unstated", why: "A community list says this is for the Class of " + listed.join(" or ") + ". Check the posting." });
     }
@@ -69,7 +70,7 @@
         out.v = "maybe";
         out.special = "Maybe, early-grad play";
         out.why = "May 2029 fits this requirement. Your planned May 2030 graduation falls outside it.";
-      } else if (!windowKnown && !r.g?.length && /class(?:es)?(?: of)?\s+(?:20\d\d[\s,/&–-]+)*2029\b/i.test(r.ln || "") && !/2030/.test(r.ln)) {
+      } else if (!windowKnown && !r.g?.length && listed.includes(2029) && !listed.includes(2030)) {
         out.v = "maybe";
         out.special = "Maybe, unconfirmed lead";
         out.why = "Only a community list mentions the Class of 2029. Confirm eligibility with the employer.";
@@ -105,7 +106,7 @@
   const BAY = /\b(san francisco|sf bay|bay area|silicon valley|san jose|mountain view|palo alto|menlo park|redwood city|san mateo|south san francisco|san bruno|burlingame|san carlos|san rafael|cupertino|santa clara|sunnyvale|milpitas|fremont|berkeley|oakland|emeryville|hayward|pleasanton|walnut creek|foster city|los gatos|campbell|sf,? ca)\b/i;
   const JAPAN = /\b(japan|tokyo|osaka|kyoto|yokohama|nagoya|fukuoka|sapporo|kobe|jp)\b|日本|東京|大阪|京都/iu;
   function bayOrRemote(r) {
-    if (r.l.some((l) => BAY.test(l) && !/costa rica|philippines|new zealand/i.test(l))) return true;
+    if (r.l.some((l) => BAY.test(l) && !/costa rica|philippines|new zealand|tampa bay|green bay|\b(except|excludes?|excluding|outside|not in)\b/i.test(l))) return true;
     if (!r.r) return false;
     // A remote flag alone doesn't override a named jurisdiction.
     if (!r.l.length) return r.co === "US" || r.co === "?";
@@ -127,7 +128,8 @@
   }
   function inTerm(r, term) {
     if (term === "winter") return /\b(win(?:ter|tern)ships?|winter)\b/i.test(r.t) || r.s.some((t) => t.startsWith("Winter "));
-    return !term || !r.s.length || r.s.includes(term); }
+    return !term || !r.s.length || r.s.includes(term);
+  }
   function matches(r, q) {
     if (!q) return true;
     return (r._hay || (r._hay = (r.c + " " + r.t + " " + r.l.join(" ")).toLowerCase())).includes(q);
@@ -504,7 +506,7 @@
       $("#status-line").textContent = "Couldn’t load the data.";
       return;
     }
-    roles.forEach((r) => { r.l = r.l || []; r.s = r.s || []; r.src = r.src || []; byId.set(r.id, r); });
+    roles.forEach((r) => { r.l = r.l || []; r.s = r.s || []; r.src = r.src || []; byId.set(r.id, r); (r.aliases || []).forEach((id) => byId.set(id, r)); });
     buildTerms();
     syncProfile();
     drawStatus();

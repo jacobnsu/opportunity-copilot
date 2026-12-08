@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write   # the once-a-day commit of the board registry (also keeps the schedule from being paused for inactivity)
+  actions: read
   pages: write
   id-token: write
 
@@ -47,7 +48,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       # Remembered between runs: which roles we've seen (stable links, "first seen" dates) and the reading cache.
       - name: Restore crawl state
@@ -61,7 +62,7 @@ jobs:
         run: python -m pip install --quiet pytest
 
       - name: Offline tests
-        run: python -m pytest tests -q -p no:cacheprovider
+        run: python -m pytest tests -o addopts="" -q -rs -p no:cacheprovider
 
       - name: Recover public IDs if the cache was evicted
         run: python -m pipeline.publish restore
@@ -73,11 +74,26 @@ jobs:
         run: python -m pipeline.publish check
 
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - id: upload
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      - name: Wait for Pages artifact visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          # The upload can finish before the run's artifact listing catches up.
+          for delay in 5 10 15 30 60; do
+            sleep "$delay"
+            visible=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' || true)
+            if [ -n "$ARTIFACT_ID" ] && [ "$visible" = "$ARTIFACT_ID" ]; then exit 0; fi
+          done
+          echo "Pages artifact did not appear in this run" >&2
+          exit 1
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Save deployed crawl state
         uses: actions/cache/save@v4

@@ -154,3 +154,22 @@ def test_program_seeds_are_separate_and_dated():
         assert seed["employer_url"].startswith("https://") and seed["guide_url"] != seed["employer_url"]
         if seed["deadline"]:
             date.fromisoformat(seed["deadline"])
+
+
+def test_firebase_robots_json_only(monkeypatch):
+    monkeypatch.setattr(net, "_rules", {})
+    policy = b"User-agent: *\nAllow: /*.json$\nAllow: /*.json?*$\nDisallow: /\n"
+    monkeypatch.setattr(net, "_get", lambda *a, **kw: policy)
+    host = "hacker-news.firebaseio.com"
+    net._permitted(f"https://{host}/v0/item/100.json", host)
+    with pytest.raises(net.FetchError, match="robots"):
+        net._permitted(f"https://{host}/v0/item/100", host)
+
+
+def test_greenhouse_embeds_merge_with_employer_and_preserve_alias():
+    url = "https://boards.greenhouse.io/embed/job_app?for=test&token=12345"
+    assert sources.posting_key(url) == "gh-job:12345"
+    state = {"roles": {"gh-job:12345": {"id": 2}, "url:boards.greenhouse.io/embed/job_app": {
+        "id": 4, "snapshot": {"url": url}}}}
+    build.migrate_keys(state)
+    assert state["roles"] == {"gh-job:12345": {"id": 2, "aliases": [4]}}

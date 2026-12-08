@@ -37,7 +37,7 @@ ROLES = [
     role(6, "No Sponsorship Intern", v="none", vq="We will not sponsor visas for this role.", ay=1, ayq="All class years welcome."),
     role(7, "<img src=x onerror=alert(1)> Injected Intern", gq="<b>bold</b>", g=[2030]),
     role(8, "London Intern", l=["London"], co="INTL"),
-    role(9, "VC Winternship", k="vc", l=["San Francisco, CA"], s=["Winter 2027"], **{"$": "$20/hr"}),
+    role(9, "VC Winternship", aliases=[109], k="vc", l=["San Francisco, CA"], s=["Winter 2027"], **{"$": "$20/hr"}),
     role(10, "Strategy Intern", k="consulting", l=["Palo Alto, CA (Hybrid)"]),
     role(11, "Early Analyst", w={"from": "2028-12", "to": "2029-06"}, wq="Graduate by June 2029.", l=["Remote - US"], r=1),
     role(12, "International Remote", l=["Remote - Canada"], r=1, co="CA"),
@@ -47,6 +47,7 @@ ROLES = [
     role(16, "Visa Intern", g=[2029], gq="Class of 2029 required.", v="none", vq="No sponsorship.", l=["Remote"], r=1),
     role(17, "Graduate Intern", g=[2029], gq="Class of 2029 required.", d="masters", dq="MBA only.", l=["Remote"], r=1),
     role(18, "Later Intern", w={"from": "2029-06", "to": "2029-12"}, wq="June to December 2029."),
+    role(20, "Excluded Area Intern", l=["Remote US except Bay Area"], r=1),
     role(19, "Worldwide Intern", l=["Worldwide"], r=1, co="?", **{"$": "$200/hr"}),
 ]
 META = {"updated": "2026-11-21T06:00Z", "count": len(ROLES), "boards": {"registered": 10, "polled": 10, "ok": 10},
@@ -173,7 +174,7 @@ def test_preset_and_previous_choices(browser, site_url):
     shown = titles(page)
     assert shown[:2] == ["VC Winternship", "Strategy Intern"]
     assert "Early Analyst" in shown and "Worldwide Intern" in shown
-    assert not set(shown) & {"International Remote", "Restricted Intern", "Visa Intern", "Graduate Intern"}
+    assert not set(shown) & {"Excluded Area Intern", "International Remote", "Restricted Intern", "Visa Intern", "Graduate Intern"}
     assert page.evaluate("document.documentElement.scrollWidth") <= 375
     page.locator("[data-id='9'] .row-hit").click()
     expect(page.locator("#sheet-body")).to_contain_text("$20/hr")
@@ -206,4 +207,10 @@ def test_early_grad_evidence_and_restrictions(browser, site_url):
     expect(page.locator("[data-id='11']")).to_contain_text("Your year")
     page.select_option("#where", "remote")
     assert "Strategy Intern" not in titles(page) and "International Remote" in titles(page)
+    assert not errors
+
+
+def test_legacy_permalink(browser, site_url):
+    page, errors = open_page(browser, site_url + "#r-109")
+    expect(page.locator("#sheet-title")).to_have_text("VC Winternship")
     assert not errors

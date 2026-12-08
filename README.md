@@ -36,6 +36,8 @@ Poll errors, missing descriptions, disabled boards and stale counts are separate
 
 ## Run it yourself
 
+Use an up-to-date Python 3.14 for wildcard robots rules. Browser checks use Playwright with Chromium and WebKit when installed.
+
 ```bash
 python3 -m pip install pytest
 python3 -m pytest tests -q

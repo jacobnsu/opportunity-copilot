@@ -42,7 +42,9 @@ def restore(roles):
     for r in roles:
         key = sources.posting_key(r["u"])
         if key and key not in previous:
-            previous[key] = {"id": r["id"], "first_seen": r["f"]}
+            previous[key] = {"id": r["id"], "first_seen": r["f"], "aliases": list(r.get("aliases", []))}
+        elif key:
+            previous[key]["aliases"].extend([r["id"], *r.get("aliases", [])])
     return {"roles": previous, "next_id": max(int(datetime.now().timestamp()), max(r["id"] for r in roles) + 1)}
 
 

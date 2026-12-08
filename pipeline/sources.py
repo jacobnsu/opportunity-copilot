@@ -211,7 +211,10 @@ def posting_key(url: Optional[str]) -> Optional[str]:
     m = re.search(r"/jobs/(\d{4,})", path)
     if (host == "greenhouse.io" or host.endswith(".greenhouse.io")) and m:
         return "gh-job:%s" % m.group(1)
-    if "gh_jid" in query:
+    if (host in ("boards.greenhouse.io", "job-boards.greenhouse.io") and path.rstrip("/") == "/embed/job_app"
+            and query.get("token", [""])[0].isdigit()):
+        return "gh-job:%s" % query["token"][0]
+    if "gh_jid" in query and query["gh_jid"][0].isdigit():
         return "gh-job:%s" % query["gh_jid"][0]
     m = re.search(r"(" + _UUID + r")", path, re.I)
     if host == "jobs.lever.co" and m:
