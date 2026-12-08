@@ -1,0 +1,112 @@
+[
+  {
+    "firm": "Boston Consulting Group",
+    "program": "BCG Launch",
+    "eligible_class": "US or Canadian undergraduates and non-MBA master’s students",
+    "dates": "2026-11-09 to 2027-02-17",
+    "status": "Registration offered",
+    "deadline": "2027-03-29",
+    "checked": "2026-12-08",
+    "employer_url": "https://careers.bcg.com/global/en/on-campus/programs/bcg-launch",
+    "guide_url": "https://www.meetpaperclip.com/guides/freshman-sophomore-finance-programs"
+  },
+  {
+    "firm": "IMC",
+    "program": "Launchpad Chicago",
+    "eligible_class": "September 2028 to July 2029 graduates",
+    "dates": "2027-03-18 to 2027-03-19 or 2027-03-31 to 2027-04-01",
+    "status": "Application links posted",
+    "deadline": null,
+    "checked": "2026-12-08",
+    "employer_url": "https://www.imc.com/us/careers/students-graduates/programs/launchpad",
+    "guide_url": "https://www.meetpaperclip.com/guides/freshman-sophomore-finance-programs"
+  },
+  {
+    "firm": "Five Rings",
+    "program": "LINK Software Development Intensive",
+    "eligible_class": "Current second-year university students",
+    "dates": "2027-08-09 to 2027-08-13",
+    "status": "Application form posted",
+    "deadline": null,
+    "checked": "2026-12-08",
+    "employer_url": "https://job-boards.greenhouse.io/fiveringsllc/jobs/5394515008",
+    "guide_url": "https://www.meetpaperclip.com/guides/freshman-sophomore-finance-programs"
+  },
+  {
+    "firm": "Five Rings",
+    "program": "QT Connect US",
+    "eligible_class": "December 2028 or spring/summer 2029 graduates",
+    "dates": "2027-03-11 to 2027-03-12 or 2027-04-01 to 2027-04-02",
+    "status": "Application form posted",
+    "deadline": "2027-01-04",
+    "checked": "2026-12-08",
+    "employer_url": "https://job-boards.greenhouse.io/fiveringsllc/jobs/5473043008",
+    "guide_url": "https://www.meetpaperclip.com/guides/freshman-sophomore-finance-programs"
+  },
+  {
+    "firm": "LLR Partners",
+    "program": "Private Equity Case Competition",
+    "eligible_class": "US undergraduates graduating December 2028 or May 2029",
+    "dates": "2026-12-18 first round to 2027-02-11 final",
+    "status": "Applications close December 11, year omitted on form",
+    "deadline": null,
+    "checked": "2026-12-08",
+    "employer_url": "https://job-boards.greenhouse.io/llrpartnersjobs/jobs/4512321009",
+    "guide_url": "https://www.meetpaperclip.com/guides/freshman-sophomore-finance-programs"
+  },
+  {
+    "firm": "LLR Partners",
+    "program": "Diversity Collaborate",
+    "eligible_class": "US undergraduates graduating December 2028 or May 2029",
+    "dates": "2027-01-27",
+    "status": "Application form posted",
+    "deadline": "2027-01-03",
+    "checked": "2026-12-08",
+    "employer_url": "https://job-boards.greenhouse.io/llrpartnersjobs/jobs/4479187009",
+    "guide_url": "https://www.meetpaperclip.com/guides/freshman-sophomore-finance-programs"
+  },
+  {
+    "firm": "GCM Grosvenor",
+    "program": "Sophomore Investments Insight Day, NYC",
+    "eligible_class": "Sophomores in relevant majors graduating December 2028 to June 2029",
+    "dates": "2027-01-05",
+    "status": "Application form posted",
+    "deadline": "2026-12-11",
+    "checked": "2026-12-08",
+    "employer_url": "https://job-boards.greenhouse.io/gcmgrosvenor/jobs/8222769003",
+    "guide_url": "https://www.meetpaperclip.com/guides/freshman-sophomore-finance-programs"
+  },
+  {
+    "firm": "Bain",
+    "program": "First Forward",
+    "eligible_class": "First-generation sophomores at US or Canadian four-year schools finishing by winter 2028 or spring 2029",
+    "dates": "2027 cycle",
+    "status": "Deadline passed",
+    "deadline": "2026-11-30",
+    "checked": "2026-12-08",
+    "employer_url": "https://www.bain.com/careers/work-with-us/internships-programs/first-forward/",
+    "guide_url": "https://managementconsulted.com/sophomore-summer-internships-consulting/"
+  },
+  {
+    "firm": "Bain",
+    "program": "Consulting Kickstart",
+    "eligible_class": "Second-year undergraduates at US or Canadian four-year schools",
+    "dates": "2026 cycle",
+    "status": "Closed for 2026. 2027 dates unconfirmed",
+    "deadline": null,
+    "checked": "2026-12-08",
+    "employer_url": "https://www.bain.com/careers/work-with-us/internships-programs/consulting-kickstart/",
+    "guide_url": "https://www.meetpaperclip.com/guides/freshman-sophomore-finance-programs"
+  },
+  {
+    "firm": "PwC",
+    "program": "Destination CPA",
+    "eligible_class": "Second year of four or third year of five, qualifying 2028 internship offer required",
+    "dates": "2027-04-16 to 2027-04-18",
+    "status": "Invitation contingent on accepted offer",
+    "deadline": null,
+    "checked": "2026-12-08",
+    "employer_url": "https://jobs-us.pwc.com/us/en/destination-cpa",
+    "guide_url": "https://managementconsulted.com/sophomore-summer-internships-consulting/"
+  }
+]

@@ -43,6 +43,7 @@ def setup_build(tmp_path, monkeypatch, boards):
     monkeypatch.setattr(build, "SITE_DATA", tmp_path / "site")
     (tmp_path / "registry.json").write_text(json.dumps(boards))
     (tmp_path / "SOURCES.md").write_text("")
+    monkeypatch.setattr(build.hiring, "monthly", lambda *args: [])
     monkeypatch.setattr(sources, "underclassmen", lambda: [])
 
 
@@ -104,3 +105,52 @@ def test_published_crawl_gate_and_guard():
                    dict(lists={}), dict(descriptions={"failed": 300, "cached": 200})):
         with pytest.raises(ValueError):
             publish.check(dict(good, **change), good)
+
+
+def test_hiring_requires_correct_thread_and_minimizes_data(monkeypatch):
+    from pipeline import hiring
+    now = datetime(2026, 12, 8, tzinfo=timezone.utc)
+    story = dict(type="story", by="whoishiring", time=now.timestamp(), kids=[3, 4, 5, 6])
+    comment = dict(parent=2, time=now.timestamp(), by="private")
+    items = {
+        1: dict(story, id=1, title="Ask HN: Who wants to be hired? (December 2026)"),
+        2: dict(story, id=2, title="Ask HN: Who is hiring? (December 2026)"),
+        3: dict(comment, id=3, text="Example | Software Engineer Intern | Tokyo<p>private@example.org"),
+        4: dict(comment, id=4, text="Example | Tools for students"),
+        5: dict(comment, id=5, text="Example | No internships available"),
+        6: dict(comment, id=6, text="Example | Intern", dead=True),
+    }
+    monkeypatch.setattr(net, "get_json", lambda url: {"submitted": [1, 2]})
+    monkeypatch.setattr(hiring, "item", items.get)
+    state = {}
+    rows = hiring.monthly(now, state)
+    assert len(rows) == 1 and rows[0]["url"].endswith("item?id=3")
+    assert "private" not in json.dumps(state)
+    items.clear()
+    assert hiring.monthly(now, state) == rows
+
+
+def test_vc_boards_dedupe_and_source_tag(tmp_path, monkeypatch):
+    board = {"ats": "greenhouse", "slug": "firm"}
+    setup_build(tmp_path, monkeypatch, [board])
+    (tmp_path / "vc.json").write_text(json.dumps([board]))
+    def poll(boards, cache):
+        assert len(boards) == 1
+        return {"greenhouse:firm": [dict(ats="greenhouse", key="gh:firm:12345", title="Investment Fellow",
+            url="https://example.org/?gh_jid=12345", text="Student position", company="Test")]}, {}
+    monkeypatch.setattr(build, "poll_boards", poll)
+    build.run(skip_lists=True)
+    row, = json.loads((tmp_path / "site/roles.json").read_text())
+    assert row["vc_firm"] and row["k"] == "vc"
+
+
+def test_program_seeds_are_separate_and_dated():
+    from pathlib import Path
+    from datetime import date
+    seeds = json.loads((Path(__file__).parents[1] / "data/programs.json").read_text())
+    assert len(set(r["employer_url"] for r in seeds)) == len(seeds)
+    for seed in seeds:
+        assert all(seed[k] for k in ("firm", "program", "eligible_class", "dates", "status", "employer_url", "guide_url"))
+        assert seed["employer_url"].startswith("https://") and seed["guide_url"] != seed["employer_url"]
+        if seed["deadline"]:
+            date.fromisoformat(seed["deadline"])

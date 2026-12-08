@@ -1,0 +1,6 @@
+[
+  {"ats": "greenhouse", "slug": "a16z", "name": "Andreessen Horowitz", "from": "VC audit"},
+  {"ats": "ashby", "slug": "ycombinator", "name": "Y Combinator", "from": "VC audit"},
+  {"ats": "greenhouse", "slug": "racapitalmanagementllc", "name": "RA Capital Management"},
+  {"ats": "workable", "slug": "bipventures", "name": "BIP Capital"}
+]

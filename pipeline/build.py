@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from pipeline import classify, net, sources
+from pipeline import classify, hiring, net, sources
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -188,7 +188,11 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
         state["facts_version"] = classify.VERSION
     migrate_keys(state)
     cache = state.setdefault("facts", {})
-    boards = registry[:limit] if limit else registry
+    # Layer the curated set over discovery without rewriting or double-polling registry entries.
+    index = {(b["ats"], b["slug"].lower()): dict(b) for b in registry}
+    for firm in load(DATA / "vc.json", []):
+        index.setdefault((firm["ats"], firm["slug"].lower()), firm)["vc_firm"] = True
+    boards = list(index.values())[:limit]
 
     results, board_status = poll_boards(boards, cache)
     vc_boards = {"%(ats)s:%(slug)s" % b for b in boards if b.get("vc_firm")}
@@ -209,7 +213,8 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
     list_roles: List[Dict[str, Any]] = []
     list_status = {}
     if not skip_lists:
-        for name, reader in (("Simplify", sources.simplify), ("Underclassmen list", sources.underclassmen)):
+        for name, reader in (("Simplify", sources.simplify), ("Underclassmen list", sources.underclassmen),
+                             (hiring.NAME, lambda: hiring.monthly(NOW, state))):
             try:
                 rows = reader()
                 list_roles += rows
@@ -219,7 +224,7 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
         print("lists:", list_status, flush=True)
 
     # Discover employer boards from list links (they are polled from the next run on).
-    known = {(b["ats"], b["slug"].lower()) for b in registry}
+    known = set(index)
     added = 0
     for row in list_roles:
         found = sources.board_from_url(row.get("url"))
@@ -236,7 +241,7 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
             role["src"] = ["employer"]
             merged.setdefault(rk, role)
     for role in list_roles:
-        if not classify.is_internship(role["title"]) and role.get("via") != "Underclassmen list":
+        if not classify.is_internship(role["title"]) and role.get("via") not in ("Underclassmen list", hiring.NAME):
             continue
         rk = sources.posting_key(role.get("url")) or role["key"]
         if rk in merged:
@@ -299,13 +304,15 @@ def run(limit: Optional[int] = None, skip_lists: bool = False) -> Dict[str, Any]
     state["roles"] = new_state
     meta = {
         "updated": NOW.strftime("%Y-%m-%dT%H:%MZ"), "count": len(out_roles),
-        "boards": {"registered": len(registry), "polled": len(board_status), "ok": sum(1 for s in board_status.values() if s["ok"])},
+        "boards": {"registered": len(index) + added, "polled": len(board_status), "ok": sum(1 for s in board_status.values() if s["ok"])},
         "commit": os.getenv("GITHUB_SHA"), "run": os.getenv("GITHUB_RUN_ID"),
         "disabled": {"SmartRecruiters": sum(b["ats"] == "smartrecruiters" for b in boards)},
         "poll_errors": dict(failures), "descriptions": dict(descriptions), "stale": dict(stale),
         "lists": list_status, "new_24h": sum(1 for r in out_roles if r["f"] >= (NOW - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%MZ")),
         "categories": classify.CATEGORY_LABELS,
     }
+    if (DATA / "programs.json").exists():
+        (SITE_DATA / "programs.json").write_bytes((DATA / "programs.json").read_bytes())
     (SITE_DATA / "roles.json").write_text(json.dumps(out_roles, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (SITE_DATA / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     buf = io.StringIO()
