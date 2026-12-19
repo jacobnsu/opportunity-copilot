@@ -19294,5 +19294,233 @@
 "slug": "chirprobotics",
 "name": "CHIRP Robotics",
 "from": "list"
+},
+{
+"ats": "ashby",
+"slug": "code-metal",
+"name": "Code Metal",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "tactilemedical",
+"name": "Tactile Medical",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "rescale",
+"name": "Rescale",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "terrapowerllc",
+"name": "TerraPower",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "dsa-coop",
+"name": "Data Systems Analysts",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "coderabbit",
+"name": "CodeRabbit",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "austinsensing",
+"name": "Austin Sensing Company",
+"from": "list"
+},
+{
+"ats": "workable",
+"slug": "geoprobe",
+"name": "Geoprobe Systems",
+"from": "list"
+},
+{
+"ats": "lever",
+"slug": "virginiagreen",
+"name": "Virginia Green",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "american-housing",
+"name": "The American Housing Corporation",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "ambiqmicroinc",
+"name": "Ambiq",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "smartsheetjobads",
+"name": "Smartsheet",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "worldmechanics",
+"name": "World Mechanics",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "bayesianhealth",
+"name": "Bayesian Health",
+"from": "list"
+},
+{
+"ats": "lever",
+"slug": "emersoncollective",
+"name": "Emerson Collective",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "smartsheetur",
+"name": "Smartsheet",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "basecamp-research",
+"name": "Basecamp Research",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "winklevosscapital",
+"name": "Winklevoss Capital",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "geniussports",
+"name": "Genius Sports",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "echodyneinternships",
+"name": "Echodyne",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "aevius",
+"name": "Aevius Labs",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "farmcreditbankoftexas",
+"name": "Farm Credit Bank of Texas",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "dmcengineering_campus",
+"name": "DMC Engineering",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "silnahealth.com",
+"name": "Silna Health",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "airspace-intelligence.com",
+"name": "Air Space Intelligence",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "neptunemedical",
+"name": "Neptune Medical",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "angi",
+"name": "Angi",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "philolabs",
+"name": "Philo Labs",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "282fac21-5bf2-4821-b2e2-c3b80daa375d",
+"name": "Helsing",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "hud",
+"name": "HUD",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "keyfactorinccampusrecruiting",
+"name": "Keyfactor",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "Superhuman%20Platform%20Inc",
+"name": "Superhuman",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "summer2027",
+"name": "Beta Technologies",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "exponential",
+"name": "Exponential Security Labs",
+"from": "list"
+},
+{
+"ats": "workable",
+"slug": "infleqtion",
+"name": "Infleqtion",
+"from": "list"
+},
+{
+"ats": "workable",
+"slug": "monarch-quantum",
+"name": "Monarch Quantum",
+"from": "list"
+},
+{
+"ats": "workable",
+"slug": "burford-capital",
+"name": "Burford Capital",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "redwoodresearch",
+"name": "Redwood Research",
+"from": "list"
 }
 ]
