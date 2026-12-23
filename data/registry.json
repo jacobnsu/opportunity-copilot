@@ -19522,5 +19522,41 @@
 "slug": "redwoodresearch",
 "name": "Redwood Research",
 "from": "list"
+},
+{
+"ats": "lever",
+"slug": "newwesterncorporate",
+"name": "New Western Acquisitions",
+"from": "list"
+},
+{
+"ats": "lever",
+"slug": "spineandsportsmed",
+"name": "SportsMed Physical Therapy",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "tapestryenergy",
+"name": "Tapestry",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "echo",
+"name": "Echo Neurotechnologies",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "alterra-labs",
+"name": "Alterra Labs",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "cylndrstudios",
+"name": "CYLNDR Studios",
+"from": "list"
 }
 ]
