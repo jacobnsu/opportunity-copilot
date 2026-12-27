@@ -19558,5 +19558,47 @@
 "slug": "cylndrstudios",
 "name": "CYLNDR Studios",
 "from": "list"
+},
+{
+"ats": "ashby",
+"slug": "nowadays",
+"name": "Nowadays",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "primordiant",
+"name": "Primordiant",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "imanage",
+"name": "iManage",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "t2earlycareers",
+"name": "Take Two",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "enfos",
+"name": "ENFOS",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "summer_intern_program",
+"name": "Endeavour",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "eginterns",
+"name": "E-gineering",
+"from": "list"
 }
 ]
