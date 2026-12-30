@@ -19600,5 +19600,47 @@
 "slug": "eginterns",
 "name": "E-gineering",
 "from": "list"
+},
+{
+"ats": "ashby",
+"slug": "zable",
+"name": "Lendable",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "allpurpose",
+"name": "All Purpose",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "cypherpunk",
+"name": "Cypherpunk",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "concept",
+"name": "Concept",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "beli",
+"name": "Beli",
+"from": "list"
+},
+{
+"ats": "workable",
+"slug": "altrenai",
+"name": "ALTREN AI",
+"from": "list"
+},
+{
+"ats": "ashby",
+"slug": "altis",
+"name": "Altis",
+"from": "list"
 }
 ]
