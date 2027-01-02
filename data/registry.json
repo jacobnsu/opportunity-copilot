@@ -19642,5 +19642,17 @@
 "slug": "altis",
 "name": "Altis",
 "from": "list"
+},
+{
+"ats": "ashby",
+"slug": "terac",
+"name": "Terac",
+"from": "list"
+},
+{
+"ats": "greenhouse",
+"slug": "marinomanagementllc",
+"name": "Dalio Family Office",
+"from": "list"
 }
 ]
